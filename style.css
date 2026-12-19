@@ -1,0 +1,499 @@
+@charset "UTF-8";
+/* =========================================================
+   style.css  株式会社ソラノ（架空の会社）
+
+   1. 変数
+   2. 共通
+   3. ヘッダー（固定）＋ ハンバーガーメニュー
+   4. メインビジュアル（写真スライダー）
+   5. 事業内容（カード）
+   6. 私たちについて（写真＋文章）
+   7. お知らせ ＋ ページネーション
+   8. 会社概要（テーブル）
+   9. 下層ページの見出し
+   10. お問い合わせフォーム
+   11. フッター
+
+   ・スマホのスタイルを先に書き、768px 以上（PC）を @media で上書きする
+   ========================================================= */
+
+
+/* ---------- 1. 変数（色などを1か所で管理） ---------- */
+:root {
+  --main: #0b1f4b;    /* メインカラー（紺） */
+  --accent: #2f7df6;  /* アクセント（青） */
+  --text: #222222;
+  --gray: #f4f6fa;
+  --border: #dde2ea;
+  --header-height: 64px;
+}
+
+
+/* ---------- 2. 共通 ---------- */
+html {
+  scroll-behavior: smooth;                  /* ページ内リンクでスーッと移動 */
+  scroll-padding-top: var(--header-height); /* 固定ヘッダーに見出しが隠れないように */
+}
+
+body {
+  font-family: "Noto Sans JP", sans-serif;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+/* 中身の幅をそろえる箱 */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section {
+  padding: 80px 0;
+}
+
+.section--gray {
+  background-color: var(--gray);
+}
+
+/* 見出し */
+.section-title {
+  margin-bottom: 40px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.section-title span {
+  display: block;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/* ボタン */
+.btn {
+  display: inline-block;
+  padding: 14px 40px;
+  font-weight: 700;
+  color: #fff;
+  background-color: var(--accent);
+  border-radius: 4px;
+  transition: opacity 0.3s;
+}
+
+.btn:hover {
+  opacity: 0.8;
+}
+
+.center {
+  margin-top: 40px;
+  text-align: center;
+}
+
+
+/* ---------- 3. ヘッダー（固定）＋ ハンバーガーメニュー ---------- */
+
+/* sticky：スクロールしても画面の一番上に貼りつく */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.header__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+}
+
+.header__logo {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--main);
+}
+
+/* ハンバーガーの仕組み
+   ① checkbox を見えなくする
+   ② label（三本線）を押すと checkbox が ON/OFF される
+   ③ ON（:checked）のときだけメニューを表示する
+   ※「~」は「後ろにある兄弟要素」を選ぶセレクタ */
+.menu-check {
+  display: none;
+}
+
+.menu-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.menu-btn span {
+  display: block;
+  height: 2px;
+  background-color: var(--main);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+/* 開いたら三本線を × にする */
+.menu-check:checked ~ .menu-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.menu-check:checked ~ .menu-btn span:nth-child(2) { opacity: 0; }
+.menu-check:checked ~ .menu-btn span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* メニュー本体（スマホではヘッダーの下に隠しておく） */
+.nav {
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  width: 100%;
+  background-color: #fff;
+  box-shadow: 0 8px 8px rgba(0, 0, 0, 0.08);
+  display: none;
+}
+
+.menu-check:checked ~ .nav {
+  display: block;
+}
+
+.nav__list a {
+  display: block;
+  padding: 16px 20px;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+
+.nav__list a:hover {
+  color: var(--accent);
+}
+
+/* PC：三本線を消して、メニューを横並びで常に表示 */
+@media (min-width: 768px) {
+  .menu-btn {
+    display: none;
+  }
+
+  .nav {
+    position: static;
+    display: block;
+    width: auto;
+    box-shadow: none;
+  }
+
+  .nav__list {
+    display: flex;
+    gap: 32px;
+  }
+
+  .nav__list a {
+    padding: 0;
+    border-top: none;
+  }
+}
+
+
+/* ---------- 4. メインビジュアル（写真スライダー） ----------
+   3枚の写真を重ねて、時間差でフェードさせる
+   1枚5秒 × 3枚 ＝ 1周15秒 */
+.mv {
+  position: relative;
+  height: 70vh;
+  min-height: 400px;
+  overflow: hidden;
+}
+
+.mv__slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* 比率を保ったまま枠いっぱいに表示 */
+  opacity: 0;
+  animation: fade 15s infinite;
+}
+
+.mv__slide:nth-child(2) { animation-delay: 5s; }
+.mv__slide:nth-child(3) { animation-delay: 10s; }
+
+@keyframes fade {
+  0%   { opacity: 0; }
+  8%   { opacity: 1; }  /* ふわっと表示 */
+  33%  { opacity: 1; }  /* 5秒（15秒の33%）まで表示 */
+  41%  { opacity: 0; }  /* ふわっと消える */
+  100% { opacity: 0; }
+}
+
+/* 写真の上に乗せる文字 */
+.mv__text {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%); /* 自分の高さの半分だけ上げて、上下中央に */
+  padding: 0 20px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.mv__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mv__lead {
+  margin-top: 16px;
+}
+
+.gouman {
+    font-size: 8px;
+}
+
+@media (min-width: 768px) {
+  .mv__title {
+    font-size: 48px;
+  }
+}
+
+
+/* ---------- 5. 事業内容（カード） ---------- */
+
+/* スマホは1列、PCは3列 */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  background-color: #fff;
+  border-radius: 8px;
+  overflow: hidden; /* 角丸からはみ出た画像を隠す */
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 4 / 3; /* 縦横比をそろえる */
+  object-fit: cover;
+}
+
+.card__body {
+  padding: 20px;
+}
+
+.card__title {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--main);
+}
+
+
+/* ---------- 6. 私たちについて（写真＋文章） ---------- */
+
+/* スマホは縦並び、PCは横並び */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media (min-width: 768px) {
+  .about {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .about__img,
+  .about__body {
+    width: 50%;
+  }
+}
+
+.about__img {
+  border-radius: 8px;
+}
+
+.about__title {
+  margin-bottom: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--main);
+}
+
+
+/* ---------- 7. お知らせ ＋ ページネーション ---------- */
+.news__item {
+  border-bottom: 1px solid var(--border);
+}
+
+.news__item a {
+  display: flex;
+  flex-direction: column; /* スマホは日付とタイトルを縦に */
+  padding: 20px 0;
+}
+
+.news__item a:hover {
+  color: var(--accent);
+}
+
+.news__date {
+  font-size: 14px;
+  color: #777;
+}
+
+@media (min-width: 768px) {
+  .news__item a {
+    flex-direction: row; /* PCは横に並べる */
+    gap: 32px;
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 48px;
+}
+
+.pagination a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.pagination a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 今いるページ（aria-current="page" が付いているもの） */
+.pagination a[aria-current="page"] {
+  color: #fff;
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+
+/* ---------- 8. 会社概要（テーブル） ---------- */
+.table {
+  width: 100%;
+  background-color: #fff;
+}
+
+.table th,
+.table td {
+  padding: 16px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.table th {
+  width: 30%;
+  background-color: var(--gray);
+}
+
+
+/* ---------- 9. 下層ページの見出し ---------- */
+.page-title {
+  padding: 60px 0;
+  color: #fff;
+  text-align: center;
+  background-color: var(--main);
+}
+
+.page-title h1 {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.page-title span {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+
+/* ---------- 10. お問い合わせフォーム ---------- */
+.form {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.form__item {
+  margin-bottom: 24px;
+}
+
+.form__label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.form__required {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #fff;
+  background-color: #e5484d;
+  border-radius: 4px;
+}
+
+.form__input,
+.form__textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px; /* 16px未満だと iPhone で入力時に画面が拡大されてしまう */
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.form__input:focus,
+.form__textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.form__textarea {
+  height: 180px;
+}
+
+
+/* ---------- 11. フッター ---------- */
+.footer {
+  padding: 40px 0;
+  color: #fff;
+  text-align: center;
+  background-color: var(--main);
+}
+
+.footer__nav {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.footer__copy {
+  font-size: 12px;
+  opacity: 0.7;
+}

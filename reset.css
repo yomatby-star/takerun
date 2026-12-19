@@ -1,0 +1,99 @@
+/* =========================================================
+   reset.css
+   ブラウザごとに違う「初期スタイル」をそろえるためのファイル。
+   必ず style.css より「先に」読み込む（後に書いたCSSが勝つため）。
+   ========================================================= */
+
+/* 1. 全要素の幅計算を border-box に
+   → width に padding と border が含まれるので、レイアウト計算が楽になる。現場ではほぼ100%書く */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* 2. 余白をリセット（ブラウザが勝手につける margin / padding を消す） */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+/* 3. html / body の基本 */
+html {
+  -webkit-text-size-adjust: 100%; /* iPhone を横向きにしたとき文字が勝手に大きくなるのを防ぐ */
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh; /* スマホのアドレスバーを考慮した高さ（対応ブラウザのみ上書き） */
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 4. 画像・動画などは「ブロック要素」にして、親からはみ出さないようにする */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 5. フォーム部品は font を親から受け継がない仕様なので、継承させる */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* 6. ボタンの見た目をリセット */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* 7. リストの「・」を消す（メニューやカード一覧でリストを使うため） */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 8. リンクの下線と色をリセット */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 9. 見出しのサイズ・太さをリセット（見た目は style.css で決める） */
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* 10. 長い英単語やURLが画面からはみ出さないように */
+p, h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+/* 11. テーブルの隙間をなくす */
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* 12. fieldset の枠線を消す */
+fieldset {
+  border: none;
+  min-width: 0;
+}
+
+/* 13. textarea は縦方向だけサイズ変更OKに */
+textarea {
+  resize: vertical;
+}
